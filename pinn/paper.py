@@ -73,6 +73,7 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--n_f', type=int, default=10000)
     ap.add_argument('--out', default='results_paper')
+    ap.add_argument('--resume', default=None, help='weights.npz to continue from (skips Adam)')
     a = ap.parse_args()
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -95,6 +96,10 @@ def main():
         np.savez(out / 'weights.npz', *net.state())
         json.dump(history, open(out / 'history.json', 'w'), indent=1)
 
+    if a.resume:
+        w = np.load(a.resume)
+        net.load([w[f'arr_{i}'] for i in range(len(w.files))])
+        a.adam = 0
     opt = Adam(net.parameters(), lr=1e-3)
     for step in range(1, a.adam + 1):
         loss, g, _ = closure3()
