@@ -1,0 +1,11 @@
+{
+ "steps": 30000,
+ "hidden": 20,
+ "layers": 4,
+ "n_f": 2000,
+ "seed": 0,
+ "rel_l2": 0.026816698503480438,
+ "max_abs_error": 0.25799587234830484,
+ "parameters": 1341,
+ "seconds": 784
+}
