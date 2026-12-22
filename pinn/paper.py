@@ -42,17 +42,27 @@ def data_points(rng, n_u=100, n_pool=256):
     return pool_x[idx, None], pool_t[idx, None], pool_u[idx, None]
 
 
-def make_loss(net, xu, tu, uu, xf, tf):
-    xt, tt = tensor(xf, True), tensor(tf, True)
+def make_loss(net, xu, tu, uu, xf, tf, chunk=1000):
+    """Full-batch loss and gradient. The collocation term is summed over chunks of points so the
+    autodiff graph (which holds second derivatives of a deep network) stays small in memory.
+    The result equals the single-pass loss exactly, since the mean over points is a sum of chunk sums."""
+    n_f = len(xf)
     xd, td = tensor(xu), tensor(tu)
 
     def closure():
+        params = net.parameters()
         d = net(xd, td) - uu
         mse_u = (d * d).mean()
-        _, f = residual_terms(net, xt, tt)
-        mse_f = (f * f).mean()
-        loss = mse_u + mse_f
-        return loss.item(), [g.data for g in grad(loss, net.parameters())], (mse_u.item(), mse_f.item())
+        total, grads = mse_u.item(), [g.data for g in grad(mse_u, params)]
+        mse_f = 0.0
+        for k in range(0, n_f, chunk):
+            xt, tt = tensor(xf[k:k + chunk], True), tensor(tf[k:k + chunk], True)
+            _, f = residual_terms(net, xt, tt)
+            part = (f * f).sum() * (1.0 / n_f)
+            mse_f += part.item()
+            for acc, g in zip(grads, grad(part, params)):
+                acc += g.data
+        return total + mse_f, grads, (mse_u.item(), mse_f)
     return closure
 
 

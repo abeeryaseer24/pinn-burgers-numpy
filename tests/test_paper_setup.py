@@ -31,3 +31,21 @@ def test_data_points_come_from_the_initial_line_and_boundaries():
 def test_network_has_the_papers_3021_parameters():
     net = MLP(2, 20, 8)
     assert sum(p.data.size for p in net.parameters()) == 3021
+
+
+def test_chunked_loss_equals_single_pass_loss():
+    from nanograd import tensor, grad
+    from pinn.model import residual_terms
+    from pinn.paper import make_loss
+    rng = np.random.default_rng(3)
+    net = MLP(2, 6, 2, seed=1)
+    xu, tu, uu = data_points(rng, n_u=20)
+    pts = latin_hypercube(60, rng, [-1, 0], [1, 1])
+    xf, tf = pts[:, :1], pts[:, 1:]
+    loss_c, grads_c, _ = make_loss(net, xu, tu, uu, xf, tf, chunk=25)()
+    d = net(tensor(xu), tensor(tu)) - uu
+    _, f = residual_terms(net, tensor(xf, True), tensor(tf, True))
+    full = (d * d).mean() + (f * f).mean()
+    assert loss_c == __import__('pytest').approx(full.item(), rel=1e-12)
+    for a, b in zip(grads_c, grad(full, net.parameters())):
+        np.testing.assert_allclose(a, b.data, rtol=1e-8, atol=1e-12)
