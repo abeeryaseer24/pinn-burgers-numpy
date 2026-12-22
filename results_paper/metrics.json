@@ -1,12 +1,18 @@
 {
  "paper_rel_l2": 0.00067,
- "rel_l2": 0.018210388361590876,
- "max_abs_error": 0.2049222599484415,
+ "rel_l2": 0.01976484569918139,
+ "max_abs_error": 0.22431468546595873,
  "parameters": 3021,
  "n_u": 100,
  "n_f": 10000,
  "adam_steps": 2000,
- "lbfgs_iterations": 7000,
+ "lbfgs_iterations": 6000,
  "seed": 0,
- "note": "L-BFGS ran in three segments (2500, 2000, 2500 iterations) restarted from saved weights"
+ "seconds": 2341,
+ "line_search": "strong Wolfe",
+ "earlier_run_simple_backtracking": {
+  "rel_l2": 0.01821,
+  "lbfgs_iterations": 7000,
+  "note": "three segments restarted from saved weights"
+ }
 }
