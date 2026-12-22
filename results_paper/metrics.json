@@ -1,12 +1,12 @@
 {
  "paper_rel_l2": 0.00067,
- "rel_l2": 0.022616848514197544,
- "max_abs_error": 0.25780115690183675,
+ "rel_l2": 0.018210388361590876,
+ "max_abs_error": 0.2049222599484415,
  "parameters": 3021,
  "n_u": 100,
  "n_f": 10000,
- "adam_steps": 0,
- "lbfgs_iterations": 2000,
+ "adam_steps": 2000,
+ "lbfgs_iterations": 7000,
  "seed": 0,
- "seconds": 484
+ "note": "L-BFGS ran in three segments (2500, 2000, 2500 iterations) restarted from saved weights"
 }

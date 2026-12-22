@@ -44,3 +44,15 @@ def test_initial_condition_and_boundaries():
     t = np.linspace(0, 1, 21)
     assert np.abs(predict(net, np.ones_like(t), t)).max() < 0.02
     assert np.abs(predict(net, -np.ones_like(t), t)).max() < 0.02
+
+
+def test_paper_setup_weights_match_the_recorded_error():
+    meta = json.loads((ROOT / 'results_paper' / 'metrics.json').read_text())
+    w = np.load(ROOT / 'results_paper' / 'weights.npz')
+    net = MLP(2, 20, 8)
+    net.load([w[f'arr_{i}'] for i in range(len(w.files))])
+    assert meta['parameters'] == sum(p.data.size for p in net.parameters()) == 3021
+    x, t = np.meshgrid(np.linspace(-1, 1, 201), np.linspace(0, 1, 101))
+    u = exact(x.ravel(), t.ravel())
+    p = predict(net, x.ravel(), t.ravel())
+    assert abs(np.linalg.norm(p - u) / np.linalg.norm(u) - meta['rel_l2']) < 1e-9
