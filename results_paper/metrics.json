@@ -1,0 +1,12 @@
+{
+ "paper_rel_l2": 0.00067,
+ "rel_l2": 0.022616848514197544,
+ "max_abs_error": 0.25780115690183675,
+ "parameters": 3021,
+ "n_u": 100,
+ "n_f": 10000,
+ "adam_steps": 0,
+ "lbfgs_iterations": 2000,
+ "seed": 0,
+ "seconds": 484
+}

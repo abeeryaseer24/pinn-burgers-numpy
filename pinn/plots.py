@@ -19,7 +19,7 @@ from pinn.reference import exact
 
 def load(out):
     meta = __import__('json').load(open(out / 'metrics.json'))
-    net = MLP(2, meta['hidden'], meta['layers'], seed=0)
+    net = MLP(2, meta.get('hidden', 20), meta.get('layers', 8), seed=0)
     w = np.load(out / 'weights.npz')
     net.load([w[f'arr_{i}'] for i in range(len(w.files))])
     return net, meta
@@ -50,6 +50,8 @@ def main(out):
     ax[0].set_ylabel('u'); ax[0].legend()
     fig.savefig(out / 'snapshots.png', dpi=140)
 
+    if not (out / 'history.csv').exists():
+        return
     rows = list(csv.DictReader(open(out / 'history.csv')))
     s = [int(r['step']) for r in rows]
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.4), constrained_layout=True)
