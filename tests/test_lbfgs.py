@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from nanograd import tensor, grad, lbfgs, MLP
+from nanograd.lbfgs import strong_wolfe
 
 
 def run(f, x0, **kw):
@@ -57,3 +58,26 @@ def test_fits_a_sine_better_than_adam_in_the_same_time_budget():
         return loss.item(), [g.data for g in grad(loss, net.parameters())]
     lbfgs(net.parameters(), closure, max_iter=300)
     assert closure()[0] < 1e-5
+
+
+@pytest.mark.parametrize('start_step', [1.0, 0.001, 50.0])
+def test_strong_wolfe_conditions_hold_on_a_nonconvex_function(start_step):
+    f = lambda a: (a - 2.0) ** 2 * (a + 1.0) ** 2 / 4.0 - 2.0 * a    # slice of a nonconvex loss with f'(0) < 0
+    df = lambda a: (2 * (a - 2.0) * (a + 1.0) ** 2 + 2 * (a - 2.0) ** 2 * (a + 1.0)) / 4.0 - 2.0
+    f0, d0 = f(0.0), df(0.0)
+    assert d0 < 0
+    step, fa, da, ok = strong_wolfe(lambda a: (f(a), df(a)), f0, d0, step0=start_step)
+    c1, c2 = 1e-4, 0.9
+    assert ok and step > 0
+    assert fa <= f0 + c1 * step * d0                 # sufficient decrease
+    assert abs(da) <= c2 * abs(d0)                   # curvature (strong form)
+
+
+def test_wolfe_lbfgs_solves_rosenbrock_in_few_iterations():
+    def f(p):
+        x = (p * tensor(np.array([1.0, 0.0]))).sum()
+        y = (p * tensor(np.array([0.0, 1.0]))).sum()
+        return (1.0 - x) ** 2 + 100.0 * (y - x * x) ** 2
+    x, trace = run(f, [-1.2, 1.0], max_iter=100)
+    np.testing.assert_allclose(x, [1.0, 1.0], atol=1e-6)
+    assert trace[-1][0] < 60
